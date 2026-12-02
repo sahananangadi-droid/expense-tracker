@@ -18,6 +18,13 @@ A simple web app to record and track daily expenses. It runs fully in the browse
 - Bootstrap 5
 - LocalStorage
 
+## ▶️ Live demo
+👉 [Try it here](https://sahananangadi-droid.github.io/expense-tracker/)
+
+## screenshot
+![Expense Tracker screenshot](images/screenshot.png)
+
+
 ## ▶️ How to run
 1. Download or clone this repository.
 2. Open `index.html` in your browser.
