@@ -6,6 +6,18 @@
 </head>
 <body class="container mt-5">
     <h2 class="text-center">Expense Tracker</h2>
+
+    <div class="card p-4 mb-4">
+        <h5>Monthly Budget</h5>
+        <div class="input-group mb-3">
+            <span class="input-group-text">₹</span>
+            <input type="number" id="budget" class="form-control" placeholder="Enter your budget for this month">
+            <button class="btn btn-success" onclick="saveBudget()">Set Budget</button>
+        </div>
+        <p class="mb-1">Spent this month: ₹<span id="monthSpent">0</span></p>
+        <p class="mb-0">Balance left: <strong>₹<span id="balance">0</span></strong></p>
+    </div>
+
     <div class="card p-4">
         <div class="mb-3">
             <label>Description</label>
@@ -32,6 +44,7 @@
         </div>
         <button class="btn btn-primary" onclick="saveExpense()">Add Expense</button>
     </div>
+
     <h3 class="mt-4">Total Spent: ₹<span id="total">0</span></h3>
     <table class="table mt-3">
         <thead>
@@ -45,11 +58,29 @@
         </thead>
         <tbody id="expenseList"></tbody>
     </table>
+
     <!-- jQuery FIRST -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script>
         let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+        let budget = Number(localStorage.getItem("budget")) || 0;
+
+        if (budget > 0) {
+            $("#budget").val(budget);
+        }
         displayExpenses();
+
+        function saveBudget() {
+            let value = Number($("#budget").val());
+            if (value <= 0) {
+                alert("Please enter a budget greater than 0.");
+                return;
+            }
+            budget = value;
+            localStorage.setItem("budget", budget);
+            displayExpenses();
+        }
+
         function saveExpense() {
             let desc = $("#desc").val().trim();
             let category = $("#category").val();
@@ -79,9 +110,15 @@
             $("#date").val("");
             $("#amount").val("");
         }
+
         function displayExpenses() {
             $("#expenseList").html("");
             let total = 0;
+            let monthSpent = 0;
+
+            let now = new Date();
+            let currentMonth = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+
             expenses.forEach(function (exp, index) {
                 let row = `
 <tr>
@@ -94,9 +131,23 @@
 `;
                 $("#expenseList").append(row);
                 total += Number(exp.amount);
+                if (exp.date.startsWith(currentMonth)) {
+                    monthSpent += Number(exp.amount);
+                }
             });
+
             $("#total").text(total);
+            $("#monthSpent").text(monthSpent);
+
+            let balance = budget - monthSpent;
+            $("#balance").text(balance);
+            if (budget > 0 && balance < 0) {
+                $("#balance").parent().removeClass("text-success").addClass("text-danger");
+            } else {
+                $("#balance").parent().removeClass("text-danger").addClass("text-success");
+            }
         }
+
         function deleteExpense(index) {
             expenses.splice(index, 1);
             localStorage.setItem("expenses", JSON.stringify(expenses));
