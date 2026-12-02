@@ -39,9 +39,19 @@
         let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
         displayExpenses();
         function saveExpense() {
-            let desc = $("#desc").val();
+            let desc = $("#desc").val().trim();
             let date = $("#date").val();
             let amount = $("#amount").val();
+
+            if (desc === "" || date === "" || amount === "") {
+                alert("Please fill in description, date and amount.");
+                return;
+            }
+            if (Number(amount) <= 0) {
+                alert("Amount must be greater than 0.");
+                return;
+            }
+
             let expense = {
                 desc: desc,
                 date: date,
