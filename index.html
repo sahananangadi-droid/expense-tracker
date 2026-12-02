@@ -18,7 +18,7 @@
         <p class="mb-0">Balance left: <strong>₹<span id="balance">0</span></strong></p>
     </div>
 
-    <div class="card p-4">
+    <div class="card p-4" id="formCard">
         <div class="mb-3">
             <label>Description</label>
             <input type="text" id="desc" class="form-control">
@@ -42,7 +42,10 @@
             <label>Amount</label>
             <input type="number" id="amount" class="form-control">
         </div>
-        <button class="btn btn-primary" onclick="saveExpense()">Add Expense</button>
+        <div>
+            <button class="btn btn-primary" id="saveBtn" onclick="saveExpense()">Add Expense</button>
+            <button class="btn btn-secondary" id="cancelBtn" onclick="resetForm()" style="display:none;">Cancel</button>
+        </div>
     </div>
 
     <div class="card p-4 mt-4">
@@ -75,6 +78,7 @@
         let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
         let budget = Number(localStorage.getItem("budget")) || 0;
         let chart = null;
+        let editIndex = null;
 
         if (budget > 0) {
             $("#budget").val(budget);
@@ -113,13 +117,39 @@
                 date: date,
                 amount: amount
             };
-            expenses.push(expense);
+
+            if (editIndex !== null) {
+                expenses[editIndex] = expense;
+            } else {
+                expenses.push(expense);
+            }
+
             localStorage.setItem("expenses", JSON.stringify(expenses));
+            resetForm();
             displayExpenses();
+        }
+
+        function editExpense(index) {
+            let exp = expenses[index];
+            $("#desc").val(exp.desc);
+            $("#category").val(exp.category || "Other");
+            $("#date").val(exp.date);
+            $("#amount").val(exp.amount);
+
+            editIndex = index;
+            $("#saveBtn").text("Update Expense");
+            $("#cancelBtn").show();
+            document.getElementById("formCard").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function resetForm() {
             $("#desc").val("");
             $("#category").val("Food");
             $("#date").val("");
             $("#amount").val("");
+            editIndex = null;
+            $("#saveBtn").text("Add Expense");
+            $("#cancelBtn").hide();
         }
 
         function displayExpenses() {
@@ -137,7 +167,10 @@
 <td>${exp.category || "Other"}</td>
 <td>${exp.date}</td>
 <td>₹${exp.amount}</td>
-<td><button class="btn btn-danger btn-sm" onclick="deleteExpense(${index})">Delete</button></td>
+<td>
+<button class="btn btn-warning btn-sm" onclick="editExpense(${index})">Edit</button>
+<button class="btn btn-danger btn-sm" onclick="deleteExpense(${index})">Delete</button>
+</td>
 </tr>
 `;
                 $("#expenseList").append(row);
@@ -200,6 +233,11 @@
         }
 
         function deleteExpense(index) {
+            if (editIndex === index) {
+                resetForm();
+            } else if (editIndex !== null && editIndex > index) {
+                editIndex--;
+            }
             expenses.splice(index, 1);
             localStorage.setItem("expenses", JSON.stringify(expenses));
             displayExpenses();
